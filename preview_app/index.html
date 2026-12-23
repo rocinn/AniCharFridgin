@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黑暗初代光之巨人 FDM 分层冰箱贴 · 本地预览</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <main class="stage">
+      <div id="canvas-host"></div>
+
+      <header class="hero-bar">
+        <div>
+          <div class="eyebrow">DARK LIGHT GIANT · FDM LAYERED RELIEF</div>
+          <h1>黑暗初代光之巨人 · 机械分层</h1>
+          <p class="subtitle">纯头部层片机械风：线条简洁、层阶清晰；保留原白坯与自锁磁铁孔</p>
+        </div>
+        <div class="status-pills">
+          <span class="pill ok">STL 已生成</span>
+          <span class="pill ok">3MF 已生成</span>
+        </div>
+      </header>
+
+      <div class="view-toolbar" role="group" aria-label="视角切换">
+        <button class="view-btn active" data-view="hero">正面斜视</button>
+        <button class="view-btn" data-view="front">正面对齐</button>
+        <button class="view-btn" data-view="side">浮雕侧厚</button>
+        <button class="view-btn" data-view="back">背面磁铁孔</button>
+        <button class="view-btn" data-view="print">打印朝向说明</button>
+      </div>
+
+      <div class="stage-footer">
+        <div class="hint">左键旋转 · 右键平移 · 滚轮缩放</div>
+        <div class="dimension-badge" id="live-dim">39.5 × 39.5 mm · 总厚 5.20 mm</div>
+      </div>
+
+      <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <span>正在加载实际 STL 分件…</span>
+      </div>
+    </main>
+
+    <aside class="panel">
+      <section class="card">
+        <h2>预览模式</h2>
+        <div class="segmented">
+          <button id="mode-color" class="active">彩色分件</button>
+          <button id="mode-mono">单色一体 STL</button>
+        </div>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="toggle-magnet" /> 显示磁铁示意</label>
+          <label><input type="checkbox" id="toggle-cutaway" /> 过中心剖切</label>
+        </div>
+      </section>
+
+      <section class="card accent-card">
+        <div class="card-title-row">
+          <h2>浮雕厚度确认</h2>
+          <span class="scale-tag" id="scale-tag">1.00×</span>
+        </div>
+        <input type="range" id="relief-scale" min="0.5" max="2" step="0.05" value="1" />
+        <div class="preset-row" id="scale-presets">
+          <button data-scale="0.8">0.8×</button>
+          <button data-scale="1" class="active">1.0×</button>
+          <button data-scale="1.25">1.25×</button>
+          <button data-scale="1.5">1.5×</button>
+        </div>
+        <div class="metrics">
+          <div><span>头像最大凸出</span><strong id="rise-value">1.30 mm</strong></div>
+          <div><span>冰箱贴最大总厚</span><strong id="thick-value">5.20 mm</strong></div>
+          <div><span>正面原坯厚度</span><strong>3.90 mm</strong></div>
+        </div>
+        <p class="note">滑块实时缩放浮雕预览。当前已导出的 STL 为 1.00× 基准；若你确认其他倍率，出 3MF 时会同步更新 STL 与 3MF。</p>
+      </section>
+
+      <section class="card" id="filament-card">
+        <div class="card-title-row">
+          <h2 id="filament-title">3 色耗材分件（AMS 友好）</h2>
+          <div>
+            <button class="link-btn" data-theme="gunmetal">枪灰参考</button>
+            <button class="link-btn" data-theme="silver">银灰主盔</button>
+            <button class="link-btn" id="reset-colors">默认</button>
+          </div>
+        </div>
+        <div class="filament-list" id="filament-list"></div>
+        <p class="note">共 3 个料槽：1 号银白（底座 + 直脊/眼框/亮块）、2 号枪灰主盔、3 号暖黄双眼。都是平整层阶与小倒角，适合 FDM 分层换色。</p>
+        <div class="stl-downloads" id="stl-downloads"></div>
+      </section>
+
+      <section class="card">
+        <h2>FDM 打印与磁铁检查</h2>
+        <table class="spec-table">
+          <tr><td>白坯外形</td><td>39.5 × 39.5 mm，R4.0 圆角</td></tr>
+          <tr><td>磁铁适配</td><td>Ø9.9 × 1.4 mm（原版不变）</td></tr>
+          <tr><td>自锁锥孔</td><td>Ø10.18 → Ø9.83 mm，深 2.0 mm</td></tr>
+          <tr><td>磁铁落座</td><td>背面内凹约 0.25 mm</td></tr>
+          <tr><td>孔顶壁厚</td><td>1.9 mm（探针实测实心）</td></tr>
+          <tr><td>推荐朝向</td><td>背面贴热床、浮雕朝上</td></tr>
+        </table>
+        <p class="note">背面朝下打印时，磁铁孔顶在 z=2.0 mm 处有约 Ø10 mm 短桥接，常规 PLA / PETG 无需支撑。原白坯文件保持不动。</p>
+      </section>
+
+      <section class="card confirm-card">
+        <h2>黑暗初代光之巨人 · 最终文件</h2>
+        <p class="note">3MF 已按当前确认版本打包 3 个对齐分件与基础色（银白 / 枪灰 / 暖黄），导入切片软件后可映射到你的耗材槽。</p>
+        <a class="primary-btn" style="display:block;text-decoration:none;text-align:center" href="/models/黑暗初代光之巨人.3mf" download>下载 黑暗初代光之巨人.3mf</a>
+        <button class="primary-btn" id="copy-params" style="background:#344054;box-shadow:none">复制当前预览参数</button>
+        <div class="copy-feedback" id="copy-feedback"></div>
+      </section>
+    </aside>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
