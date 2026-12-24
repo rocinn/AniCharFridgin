@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const workspace = path.resolve(root, '..');
-const modelRoot = path.join(workspace, '黑暗初代光之巨人');
+const modelRoot = path.join(workspace, '黑暗初代光之巨人_还原版');
 
 function argValue(names, fallback) {
   for (let i = 2; i < process.argv.length; i++) {

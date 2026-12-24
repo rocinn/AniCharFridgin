@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const debugPort = Number(process.env.CDP_PORT || 9333);
 const baseUrl = process.env.PREVIEW_URL || 'http://127.0.0.1:4173/';
-const outDir = path.resolve('黑暗初代光之巨人/previews');
+const outDir = path.resolve('黑暗初代光之巨人_还原版/previews');
 fs.mkdirSync(outDir, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

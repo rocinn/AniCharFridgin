@@ -1,62 +1,62 @@
 {
-  "title": "黑暗初代光之巨人 · 灰底板",
-  "basePeakRise": 1.48,
-  "singleFile": "stl/黑暗初代光之巨人_单色一体.stl",
+  "title": "黑暗初代光之巨人 · 还原版",
+  "basePeakRise": 1.967,
+  "singleFile": "stl/黑暗初代光之巨人_还原版_单色一体.stl",
   "singleCutFile": "preview_cuts/single.stl",
   "parts": [
     {
       "id": "c1",
-      "file": "stl/黑暗初代光之巨人_灰色底板.stl",
+      "file": "stl/黑暗初代光之巨人_还原版_1灰色底板.stl",
       "cutFile": "preview_cuts/c1.stl",
-      "name": "底板 · 灰色 PLA",
-      "desc": "39.5mm 圆角底板（含自锁磁铁孔）",
+      "name": "底板 · 灰色",
+      "desc": "独立灰色底板（4 号料槽，含自锁磁铁孔）",
       "color": "#808080",
-      "metalness": 0.15,
+      "metalness": 0.05,
       "roughness": 0.45
     },
     {
       "id": "c2",
-      "file": "stl/黑暗初代光之巨人_白色嵌件.stl",
+      "file": "stl/黑暗初代光之巨人_还原版_2银白嵌件.stl",
       "cutFile": "preview_cuts/c2.stl",
-      "name": "嵌件 · 银白 PLA",
-      "desc": "中央脊条 / 眼眶框 / 翼耳银线 / 下巴亮块",
-      "color": "#f4f6fa",
-      "metalness": 0.42,
-      "roughness": 0.3
+      "name": "中脊与下巴 · 银白",
+      "desc": "直贯银色中脊与下巴亮块（1 号料槽）",
+      "color": "#F4F6FA",
+      "metalness": 0.65,
+      "roughness": 0.25
     },
     {
       "id": "c3",
-      "file": "stl/黑暗初代光之巨人_2号枪灰.stl",
+      "file": "stl/黑暗初代光之巨人_还原版_3黑色主壳.stl",
       "cutFile": "preview_cuts/c3.stl",
-      "name": "主盔 · 黑色 PLA",
-      "desc": "主盔层片与 V 嘴槽（沿用你的黑色料槽）",
-      "color": "#20242b",
-      "metalness": 0.45,
-      "roughness": 0.33
+      "name": "主壳与嘴窝 · 黑色",
+      "desc": "高光深黑曲面主壳与 V 嘴窝（2 号料槽）",
+      "color": "#171B22",
+      "metalness": 0.75,
+      "roughness": 0.24
     },
     {
       "id": "c4",
-      "file": "stl/黑暗初代光之巨人_3号暖黄.stl",
+      "file": "stl/黑暗初代光之巨人_还原版_4暖黄双眼.stl",
       "cutFile": "preview_cuts/c4.stl",
-      "name": "双眼 · 暖黄 PLA",
-      "desc": "双眼透镜嵌片",
+      "name": "双眼 · 暖黄",
+      "desc": "饱满杏仁暖黄眼（3 号料槽 #FCE300）",
       "color": "#FCE300",
-      "metalness": 0.05,
-      "roughness": 0.26,
+      "metalness": 0.04,
+      "roughness": 0.3,
       "emissive": "#FCE300"
     }
   ],
   "presets": {
     "gunmetal": [
       "#808080",
-      "#f4f6fa",
-      "#20242b",
+      "#F4F6FA",
+      "#171B22",
       "#FCE300"
     ],
     "silver": [
       "#808080",
-      "#cfd6e0",
-      "#606a78",
+      "#E2E8F0",
+      "#2A303B",
       "#FCE300"
     ]
   }
