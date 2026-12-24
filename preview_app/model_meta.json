@@ -1,51 +1,63 @@
 {
-  "title": "黑暗初代光之巨人 · 机械分层纯头部",
+  "title": "黑暗初代光之巨人 · 灰底板",
   "basePeakRise": 1.48,
   "singleFile": "stl/黑暗初代光之巨人_单色一体.stl",
   "singleCutFile": "preview_cuts/single.stl",
   "parts": [
     {
       "id": "c1",
-      "file": "stl/黑暗初代光之巨人_1号银白.stl",
+      "file": "stl/黑暗初代光之巨人_灰色底板.stl",
       "cutFile": "preview_cuts/c1.stl",
-      "name": "1 号 · 银白 PLA",
-      "desc": "底座 + 中央直脊 / 眼眶框 / 下巴亮块",
-      "color": "#cfd6e0",
-      "metalness": 0.48,
-      "roughness": 0.3
+      "name": "底板 · 灰色 PLA",
+      "desc": "39.5mm 圆角底板（含自锁磁铁孔）",
+      "color": "#808080",
+      "metalness": 0.15,
+      "roughness": 0.45
     },
     {
       "id": "c2",
-      "file": "stl/黑暗初代光之巨人_2号枪灰.stl",
+      "file": "stl/黑暗初代光之巨人_白色嵌件.stl",
       "cutFile": "preview_cuts/c2.stl",
-      "name": "2 号 · 深钛枪灰",
-      "desc": "主盔底片 + 下颌层阶甲片（嘴槽一体）",
-      "color": "#2e3540",
-      "metalness": 0.55,
-      "roughness": 0.32
+      "name": "嵌件 · 银白 PLA",
+      "desc": "中央脊条 / 眼眶框 / 翼耳银线 / 下巴亮块",
+      "color": "#f4f6fa",
+      "metalness": 0.42,
+      "roughness": 0.3
     },
     {
       "id": "c3",
-      "file": "stl/黑暗初代光之巨人_3号暖黄.stl",
+      "file": "stl/黑暗初代光之巨人_2号枪灰.stl",
       "cutFile": "preview_cuts/c3.stl",
-      "name": "3 号 · 暖黄发光色",
+      "name": "主盔 · 黑色 PLA",
+      "desc": "主盔层片与 V 嘴槽（沿用你的黑色料槽）",
+      "color": "#20242b",
+      "metalness": 0.45,
+      "roughness": 0.33
+    },
+    {
+      "id": "c4",
+      "file": "stl/黑暗初代光之巨人_3号暖黄.stl",
+      "cutFile": "preview_cuts/c4.stl",
+      "name": "双眼 · 暖黄 PLA",
       "desc": "双眼透镜嵌片",
-      "color": "#ffdc62",
+      "color": "#FCE300",
       "metalness": 0.05,
       "roughness": 0.26,
-      "emissive": "#ffc928"
+      "emissive": "#FCE300"
     }
   ],
   "presets": {
     "gunmetal": [
-      "#cfd6e0",
-      "#2e3540",
-      "#ffdc62"
+      "#808080",
+      "#f4f6fa",
+      "#20242b",
+      "#FCE300"
     ],
     "silver": [
+      "#808080",
       "#cfd6e0",
-      "#7c8798",
-      "#ffdc62"
+      "#606a78",
+      "#FCE300"
     ]
   }
 }
