@@ -300,12 +300,12 @@ def sync_meta():
             },
             {
                 "id": "c2", "file": "stl/黑暗初代光之巨人_还原版_2银白嵌件.stl", "cutFile": "preview_cuts/c2.stl",
-                "name": "中脊与下巴 · 银白", "desc": "直贯银色中脊与下巴亮块（1 号料槽）",
+                "name": "中脊与下巴 · 银白", "desc": "直贯银色中脊与下巴亮块（唇脊已去除，1 号料槽）",
                 "color": "#F4F6FA", "metalness": 0.65, "roughness": 0.25,
             },
             {
                 "id": "c3", "file": "stl/黑暗初代光之巨人_还原版_3黑色主壳.stl", "cutFile": "preview_cuts/c3.stl",
-                "name": "主壳与嘴窝 · 黑色", "desc": "高光深黑曲面主壳与 V 嘴窝（2 号料槽）",
+                "name": "主壳 · 黑色", "desc": "高光深黑平滑曲面主壳（嘴部已去除填平，2 号料槽）",
                 "color": "#171B22", "metalness": 0.75, "roughness": 0.24,
             },
             {
@@ -319,33 +319,8 @@ def sync_meta():
             "silver": ["#808080", "#E2E8F0", "#2A303B", "#FCE300"],
         },
     }
+    # 只更新还原版默认元数据；双版本切换 UI（index.html / server.mjs / app.js）保持不变
     (ROOT / "preview_app" / "model_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    srv = ROOT / "preview_app" / "server.mjs"
-    st = srv.read_text(encoding="utf-8")
-    import re
-    st = re.sub(r"const modelRoot = path\.join\(workspace, '[^']+'\);",
-                "const modelRoot = path.join(workspace, '黑暗初代光之巨人_还原版');", st)
-    srv.write_text(st, encoding="utf-8")
-
-    idx = ROOT / "preview_app" / "index.html"
-    it = idx.read_text(encoding="utf-8")
-    it = it.replace("黑暗初代光之巨人 · 机械分层", "黑暗初代光之巨人 · 还原版")
-    it = re.sub(r"<h1>黑暗初代光之巨人[^<]*</h1>", "<h1>黑暗初代光之巨人 · 还原版</h1>", it)
-    it = re.sub(r"<p class=\"subtitle\">.*?</p>", "<p class=\"subtitle\">Blender 曲面浮雕还原版（非机械风）；含底板共 4 色，保留原白坯与自锁磁铁孔</p>", it, flags=re.S)
-    it = it.replace('href="/models/黑暗初代光之巨人_灰底板.3mf"', 'href="/models/黑暗初代光之巨人_还原版.3mf"')
-    it = it.replace("下载 灰底板版 3MF", "下载 还原版 3MF")
-    it = re.sub(r"<h2>黑暗初代光之巨人[^<]*3MF</h2><p class=\"note\">.*?</p>",
-                "<h2>黑暗初代光之巨人 · 还原版 3MF</h2><p class=\"note\">Bambu 原生 4 料工程：1 白嵌件、2 黑主壳、3 暖黄眼、4 灰底板；已通过 Bambu 真切片验证，保留你排好的 3 个摆盘位置。</p>",
-                it, flags=re.S)
-    it = re.sub(r"<p class=\"note\">共 4 个料槽：.*?</p>",
-                "<p class=\"note\">含底板共 4 色：灰底板（4 号槽）+ 银白中脊下巴（1 号槽）+ 黑色主壳（2 号槽）+ 暖黄双眼（3 号槽）。</p>",
-                it, flags=re.S)
-    idx.write_text(it, encoding="utf-8")
-
-    vp = ROOT / "preview_app" / "verify_and_capture.mjs"
-    vt = vp.read_text(encoding="utf-8").replace("path.resolve('黑暗初代光之巨人/previews')", "path.resolve('黑暗初代光之巨人_还原版/previews')")
-    vp.write_text(vt, encoding="utf-8")
 
 
 def main():

@@ -189,46 +189,41 @@ def expand_project_config(cfg):
     return new_cfg
 
 
-def build_raw_3mf(tmp: Path, accent_mesh, base_mesh) -> Path:
-    av, at = accent_mesh
-    bv, bt = base_mesh
-    c_white = bbox_center(av)
-    c_base = bbox_center(bv)
+def build_raw_3mf(tmp: Path, accent_mesh, base_mesh, gun_mesh, eye_mesh) -> Path:
+    meshes = {1: accent_mesh, 2: gun_mesh, 3: eye_mesh, 4: base_mesh}
+    names_by_id = {1: "银白嵌件", 2: "黑色主壳", 3: "暖黄双眼", 4: "灰色底板"}
+    centers = {oid: bbox_center(m[0]) for oid, m in meshes.items()}
 
     with zipfile.ZipFile(SRC_3MF) as z:
         names = z.namelist()
         contents = {n: z.read(n) for n in names}
 
-    # 1) 3D/Objects/object_1.model：替换 id=1 为白嵌件局部网格，新增 id=4 灰底板局部网格
+    # 1) 3D/Objects/object_1.model：用最新 STL 网格替换 id=1/2/3，并新增 id=4 灰底板
     obj_xml = ET.fromstring(contents["3D/Objects/object_1.model"])
     resources = obj_xml.find(f"{{{CORE_NS}}}resources")
-    mesh1_el = resources.find(f"{{{CORE_NS}}}object[@id='1']/{{{CORE_NS}}}mesh")
-    verts_el = mesh1_el.find(f"{{{CORE_NS}}}vertices")
-    tris_el = mesh1_el.find(f"{{{CORE_NS}}}triangles")
-    for ch in list(verts_el):
-        verts_el.remove(ch)
-    for ch in list(tris_el):
-        tris_el.remove(ch)
-    for x, y, z in np.asarray(av) - c_white:
-        ET.SubElement(verts_el, f"{{{CORE_NS}}}vertex", {"x": f"{x:.5f}", "y": f"{y:.5f}", "z": f"{z:.5f}"})
-    for a, b, c in at:
-        ET.SubElement(tris_el, f"{{{CORE_NS}}}triangle", {"v1": str(a), "v2": str(b), "v3": str(c)})
-
-    # 先移除旧 id=4（若存在）再添加灰底板 mesh
     for old in list(resources.findall(f"{{{CORE_NS}}}object[@id='4']")):
         resources.remove(old)
-    base_obj = ET.Element(f"{{{CORE_NS}}}object", {"id": "4", "type": "model"})
-    bmesh = ET.SubElement(base_obj, f"{{{CORE_NS}}}mesh")
-    bverts = ET.SubElement(bmesh, f"{{{CORE_NS}}}vertices")
-    for x, y, z in np.asarray(bv) - c_base:
-        ET.SubElement(bverts, f"{{{CORE_NS}}}vertex", {"x": f"{x:.5f}", "y": f"{y:.5f}", "z": f"{z:.5f}"})
-    btris = ET.SubElement(bmesh, f"{{{CORE_NS}}}triangles")
-    for a, b, c in bt:
-        ET.SubElement(btris, f"{{{CORE_NS}}}triangle", {"v1": str(a), "v2": str(b), "v3": str(c)})
-    resources.append(base_obj)
+    for oid, (vs, ts) in meshes.items():
+        obj_el = resources.find(f"{{{CORE_NS}}}object[@id='{oid}']")
+        if obj_el is None:
+            obj_el = ET.SubElement(resources, f"{{{CORE_NS}}}object", {"id": str(oid), "type": "model"})
+            mesh_el = ET.SubElement(obj_el, f"{{{CORE_NS}}}mesh")
+            ET.SubElement(mesh_el, f"{{{CORE_NS}}}vertices")
+            ET.SubElement(mesh_el, f"{{{CORE_NS}}}triangles")
+        mesh_el = obj_el.find(f"{{{CORE_NS}}}mesh")
+        verts_el = mesh_el.find(f"{{{CORE_NS}}}vertices")
+        tris_el = mesh_el.find(f"{{{CORE_NS}}}triangles")
+        for ch in list(verts_el):
+            verts_el.remove(ch)
+        for ch in list(tris_el):
+            tris_el.remove(ch)
+        for x, y, z in np.asarray(vs) - centers[oid]:
+            ET.SubElement(verts_el, f"{{{CORE_NS}}}vertex", {"x": f"{x:.5f}", "y": f"{y:.5f}", "z": f"{z:.5f}"})
+        for a, b, c in ts:
+            ET.SubElement(tris_el, f"{{{CORE_NS}}}triangle", {"v1": str(a), "v2": str(b), "v3": str(c)})
     contents["3D/Objects/object_1.model"] = ET.tostring(obj_xml, encoding="utf-8", xml_declaration=True)
 
-    # 2) 根 3dmodel.model：3 个装配父对象（id 4/5/6）均更新组件 1 平移并加入组件 4
+    # 2) 根 3dmodel.model：3 个装配父对象的组件 1/2/3 更新变换并加入组件 4
     root_xml = ET.fromstring(contents["3D/3dmodel.model"])
     for meta in root_xml.findall(f"{{{CORE_NS}}}metadata"):
         if meta.attrib.get("name") == "Title":
@@ -238,15 +233,16 @@ def build_raw_3mf(tmp: Path, accent_mesh, base_mesh) -> Path:
         if comps is None:
             continue
         for comp in comps.findall(f"{{{CORE_NS}}}component"):
-            if comp.attrib.get("objectid") == "1":
-                comp.attrib["transform"] = fmt_transform(c_white)
+            cid = int(comp.attrib.get("objectid", "0"))
+            if cid in (1, 2, 3):
+                comp.attrib["transform"] = fmt_transform(centers[cid])
         for old in list(comps.findall(f"{{{CORE_NS}}}component[@objectid='4']")):
             comps.remove(old)
         ET.SubElement(comps, f"{{{CORE_NS}}}component", {
             f"{{{PROD_NS}}}path": "/3D/Objects/object_1.model",
             "objectid": "4",
             f"{{{PROD_NS}}}UUID": str(uuid.uuid4()),
-            "transform": fmt_transform(c_base),
+            "transform": fmt_transform(centers[4]),
         })
     contents["3D/3dmodel.model"] = ET.tostring(root_xml, encoding="utf-8", xml_declaration=True)
 
@@ -257,38 +253,29 @@ def build_raw_3mf(tmp: Path, accent_mesh, base_mesh) -> Path:
         oid = o.attrib.get("id")
         if oid not in ("4", "5", "6"):
             continue
-        parts = o.findall("part")
-        p1 = next(p for p in parts if p.attrib.get("id") == "1")
-        set_meta(p1, "name", "银白嵌件")
-        set_meta(p1, "matrix", fmt_matrix(c_white))
-        set_meta(p1, "source_file", out_name)
-        set_meta(p1, "source_offset_x", "%.8f" % c_white[0])
-        set_meta(p1, "source_offset_y", "%.8f" % c_white[1])
-        set_meta(p1, "source_offset_z", "%.8f" % c_white[2])
-        set_meta(p1, "extruder", "1")
-        p1.find("mesh_stat").attrib["face_count"] = str(len(at))
+        p1_tpl = next(p for p in o.findall("part") if p.attrib.get("id") == "1")
+        for pid in (1, 2, 3, 4):
+            c = centers[pid]
+            p = p1_tpl if pid == 1 else copy.deepcopy(p1_tpl)
+            p.attrib["id"] = str(pid)
+            p.attrib["uuid"] = str(uuid.uuid4())
+            set_meta(p, "name", names_by_id[pid])
+            set_meta(p, "matrix", fmt_matrix(c))
+            set_meta(p, "source_volume_id", str(pid - 1))
+            set_meta(p, "source_file", out_name)
+            set_meta(p, "source_offset_x", "%.8f" % c[0])
+            set_meta(p, "source_offset_y", "%.8f" % c[1])
+            set_meta(p, "source_offset_z", "%.8f" % c[2])
+            set_meta(p, "extruder", str(pid))
+            p.find("mesh_stat").attrib["face_count"] = str(len(meshes[pid][1]))
+            if pid == 1:
+                continue
+            for old in list(o.findall(f"part[@id='{pid}']")):
+                o.remove(old)
+            o.append(p)
 
-        p4 = copy.deepcopy(p1)
-        p4.attrib["id"] = "4"
-        p4.attrib["uuid"] = str(uuid.uuid4())
-        set_meta(p4, "name", "灰色底板")
-        set_meta(p4, "matrix", fmt_matrix(c_base))
-        set_meta(p4, "source_volume_id", "3")
-        set_meta(p4, "source_offset_x", "%.8f" % c_base[0])
-        set_meta(p4, "source_offset_y", "%.8f" % c_base[1])
-        set_meta(p4, "source_offset_z", "%.8f" % c_base[2])
-        set_meta(p4, "extruder", "4")
-        p4.find("mesh_stat").attrib["face_count"] = str(len(bt))
-        for pp in (p for p in o.findall("part") if p.attrib.get("id") in ("2", "3")):
-            set_meta(pp, "source_file", out_name)
-        for old in list(o.findall("part[@id='4']")):
-            o.remove(old)
-        o.append(p4)
-
-        total_faces = sum(int(p.find("mesh_stat").attrib["face_count"]) for p in o.findall("part"))
+        total_faces = sum(int(pt.find("mesh_stat").attrib["face_count"]) for pt in o.findall("part"))
         for m in o.findall("metadata"):
-            if "face_count" in m.attrib and m.attrib.get("key") != "face_count":
-                m.attrib["face_count"] = str(total_faces)
             if m.attrib.get("key") == "face_count":
                 m.attrib["value"] = str(total_faces)
 
@@ -296,28 +283,21 @@ def build_raw_3mf(tmp: Path, accent_mesh, base_mesh) -> Path:
     for m in plate.findall("metadata"):
         if m.attrib.get("key") in ("filament_maps", "filament_volume_maps"):
             toks = m.attrib["value"].split()
-            m.attrib["value"] = " ".join(toks + [toks[0]])
+            if len(toks) == 3:
+                m.attrib["value"] = " ".join(toks + [toks[0]])
 
     asm = ms.find("assemble")
     if asm is not None:
-        items_old = list(asm.findall("assemble_item"))
-        new_items = []
-        v0_transforms = {}
-        for it in items_old:
+        for it in list(asm.findall("assemble_item")):
             vid = it.attrib.get("volume_id")
-            oid = it.attrib.get("object_id")
-            if vid == "0" and oid in ("4", "5", "6"):
-                it.attrib["transform"] = fmt_transform(c_white)
-                v0_transforms[oid] = it
-        for it in items_old:
-            asm.remove(it)
-            asm.append(it)
-        for oid in ("4", "5", "6"):
-            if oid in v0_transforms:
-                it4 = copy.deepcopy(v0_transforms[oid])
-                it4.attrib["volume_id"] = "3"
-                it4.attrib["transform"] = fmt_transform(c_base)
-                asm.append(it4)
+            if vid in ("0", "1", "2", "3"):
+                it.attrib["transform"] = fmt_transform(centers[int(vid) + 1])
+        v0_items = [it for it in asm.findall("assemble_item") if it.attrib.get("volume_id") == "0" and it.attrib.get("object_id") in ("4", "5", "6")]
+        for src in v0_items:
+            it4 = copy.deepcopy(src)
+            it4.attrib["volume_id"] = "3"
+            it4.attrib["transform"] = fmt_transform(centers[4])
+            asm.append(it4)
     contents["Metadata/model_settings.config"] = ET.tostring(ms, encoding="utf-8", xml_declaration=True)
 
     cfg = json.loads(contents["Metadata/project_settings.config"].decode("utf-8"))
@@ -397,22 +377,31 @@ def sync_stls_and_meta(tmp: Path, accent_mesh, base_mesh):
     write_binary_stl(base_stl_out, bv, bt)
     write_binary_stl(accent_stl_out, av, at)
 
-    # 剖切预览件（复制到 ASCII 临时目录处理）
-    sources = [base_stl_out, accent_stl_out, STL_DIR / "黑暗初代光之巨人_2号枪灰.stl", STL_DIR / "黑暗初代光之巨人_3号暖黄.stl"]
-    for i, src in enumerate(sources, 1):
-        sname = f"part{i}.stl"
+    # 剖切预览件（与彩色四件统一保留 y<0 半侧，含单色一体）
+    sources = [
+        (base_stl_out, "c1.stl"),
+        (accent_stl_out, "c2.stl"),
+        (STL_DIR / "黑暗初代光之巨人_2号枪灰.stl", "c3.stl"),
+        (STL_DIR / "黑暗初代光之巨人_3号暖黄.stl", "c4.stl"),
+        (STL_DIR / "黑暗初代光之巨人_单色一体.stl", "single.stl"),
+    ]
+    for idx, (src, out_name) in enumerate(sources, 1):
+        sname = f"src{idx}.stl"
         shutil.copy2(src, tmp / sname)
-        (tmp / f"cut{i}.scad").write_text(
-            f'intersection() {{ import("{sname}"); translate([0,-30,-10]) cube([40,60,40]); }}\n', encoding="ascii")
-        out_tmp = tmp / f"cut{i}.stl"
-        subprocess.run([OPENSCAD, "--export-format=binstl", "-o", str(out_tmp), str(tmp / f"cut{i}.scad")], cwd=str(tmp), check=True, timeout=60)
+        scad_text = 'intersection() {{ import("{}"); translate([0,-30,-10]) cube([40,60,40]); }}'.format(sname)
+        (tmp / f"cut{idx}.scad").write_text(scad_text, encoding="ascii")
+        out_tmp = tmp / f"cut{idx}.stl"
+        subprocess.run([OPENSCAD, "--export-format=binstl", "-o", str(out_tmp), str(tmp / f"cut{idx}.scad")], cwd=str(tmp), check=True, timeout=60)
         _, faces = read_binary_stl_indexed(out_tmp)
         assert len(faces) > 0
-        shutil.copy2(out_tmp, CUT_DIR / f"c{i}.stl")
+        shutil.copy2(out_tmp, CUT_DIR / out_name)
+
+    sv, _ = read_binary_stl_indexed(STL_DIR / "黑暗初代光之巨人_单色一体.stl")
+    peak = round(float(np.asarray(sv)[:, 2].max() - Z_FRONT), 3)
 
     meta = {
-        "title": "黑暗初代光之巨人 · 灰底板",
-        "basePeakRise": 1.48,
+        "title": "黑暗初代光之巨人 · 灰底板（平整面颊版）",
+        "basePeakRise": peak,
         "singleFile": "stl/黑暗初代光之巨人_单色一体.stl",
         "singleCutFile": "preview_cuts/single.stl",
         "parts": [
@@ -428,7 +417,7 @@ def sync_stls_and_meta(tmp: Path, accent_mesh, base_mesh):
             },
             {
                 "id": "c3", "file": "stl/黑暗初代光之巨人_2号枪灰.stl", "cutFile": "preview_cuts/c3.stl",
-                "name": "主盔 · 黑色 PLA", "desc": "主盔层片与 V 嘴槽（沿用你的黑色料槽）",
+                "name": "主盔 · 黑色 PLA", "desc": "平整主盔层片（无脸颊凸阶、嘴槽已填平）",
                 "color": "#20242b", "metalness": 0.45, "roughness": 0.33,
             },
             {
@@ -442,27 +431,17 @@ def sync_stls_and_meta(tmp: Path, accent_mesh, base_mesh):
             "silver": ["#808080", "#cfd6e0", "#606a78", "#FCE300"],
         },
     }
-    meta_path = ROOT / "preview_app" / "model_meta.json"
-    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    # 页面 3MF 下载链接指向新文件，说明文字更新为 4 料槽
-    idx_path = ROOT / "preview_app" / "index.html"
-    it = idx_path.read_text(encoding="utf-8")
-    import re
-    it = it.replace("/models/黑暗初代光之巨人.3mf", "/models/黑暗初代光之巨人_灰底板.3mf")
-    it = it.replace("下载 黑暗初代光之巨人.3mf", "下载 灰底板版 3MF")
-    it = re.sub(r"<h2>黑暗初代光之巨人 · 最终文件</h2>\s*<p class=\"note\">.*?</p>",
-                "<h2>黑暗初代光之巨人 · 灰底板 3MF</h2><p class=\"note\">基于你在 Bambu Studio 修改后的工程重做：保留 3 个摆盘位置与白/黑/黄料色，底板拆为独立灰色料槽（共 4 料，Bambu 真切片验证通过）。</p>",
-                it, flags=re.S)
-    idx_path.write_text(it, encoding="utf-8")
-    print("4 个分件 STL、preview_cuts 与 HTML 元数据已同步", flush=True)
+    (HERE / "model_meta_4color.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("4 个分件 STL、单色一体、preview_cuts 与 4 色元数据已同步（不改动还原版预览配置）", flush=True)
 
 
 def main():
     tmp = Path(tempfile.mkdtemp(prefix="gray_base_work_"))
     try:
         accent_mesh, base_mesh = prepare_meshes(tmp)
-        raw_path = build_raw_3mf(tmp, accent_mesh, base_mesh)
+        gun_mesh = read_binary_stl_indexed(STL_DIR / "黑暗初代光之巨人_2号枪灰.stl")
+        eye_mesh = read_binary_stl_indexed(STL_DIR / "黑暗初代光之巨人_3号暖黄.stl")
+        raw_path = build_raw_3mf(tmp, accent_mesh, base_mesh, gun_mesh, eye_mesh)
         label, chosen = run_bambu_roundtrip_and_slice(raw_path, tmp)
         verify_final_structure(chosen)
         shutil.copy2(chosen, OUT_3MF)

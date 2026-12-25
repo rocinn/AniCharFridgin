@@ -12,6 +12,19 @@ let MODEL_META = null;
 const params = new URLSearchParams(location.search);
 if (params.get('capture') || params.get('clean')) document.body.classList.add('capture-mode');
 
+// 版本切换在顶层直接代理绑定：pointer-events 已开启，加载未完成时也能点击
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#ver-old, #ver-new');
+  if (!btn) return;
+  e.preventDefault();
+  const wantOld = btn.id === 'ver-old';
+  const isOld = params.get('v') === 'old' || location.hash === '#old';
+  if (wantOld === isOld) return;
+  if (wantOld) location.hash = 'old';
+  else location.hash = '';
+  location.reload();
+});
+
 const host = document.getElementById('canvas-host');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setClearColor(0x000000, 0);
@@ -277,7 +290,23 @@ setTimeout(resize, 400);
 
 async function init() {
   try {
-    MODEL_META = await (await fetch('./model_meta.json', { cache: 'no-store' })).json();
+    const isOld = params.get('v') === 'old' || location.hash === '#old';
+    const modelBase = '/models';
+    document.getElementById('ver-old').classList.toggle('active', isOld);
+    document.getElementById('ver-new').classList.toggle('active', !isOld);
+    document.title = `黑暗初代光之巨人 · ${isOld ? '机械分层版' : '曲面还原版'} · 本地预览`;
+    if (isOld) {
+      document.getElementById('hero-title').textContent = '黑暗初代光之巨人 · 机械分层';
+      document.getElementById('hero-subtitle').textContent = '纯头部层片机械风：已去除脸颊 4 块凸阶并填平中间 V 形嘴槽；保留原白坯与自锁磁铁孔';
+      document.getElementById('filament-note').textContent = '共 4 个料槽：灰色底板 + 银白嵌件（脊条/眼框/亮块）+ 黑色主盔 + 暖黄双眼；底板与其他部件完全分开，方便独立换色。';
+      document.getElementById('confirm-title').textContent = '黑暗初代光之巨人 · 灰底板 3MF';
+      document.getElementById('confirm-note').textContent = '基于你在 Bambu Studio 修改后的工程重做：保留 3 个摆盘位置与白/黑/黄料色，底板拆为独立灰色料槽（共 4 料，Bambu 真切片验证通过）。';
+      const a = document.getElementById('download-3mf');
+      a.href = '/models/_old_preview/model.3mf';
+      a.textContent = '下载 灰底板版 3MF';
+
+    }
+    MODEL_META = await (await fetch(isOld ? './model_meta_old.json' : './model_meta.json', { cache: 'no-store' })).json();
     PARTS = MODEL_META.parts;
     BASE_PEAK_RISE = MODEL_META.basePeakRise;
     document.getElementById('filament-title').textContent = `${PARTS.length} 色耗材分件`;
@@ -285,7 +314,7 @@ async function init() {
     const n = PARTS.length;
     const fullFiles = [...PARTS.map((p) => p.file), MODEL_META.singleFile];
     const cutFiles = [...PARTS.map((p) => p.cutFile), MODEL_META.singleCutFile];
-    const geometries = await Promise.all([...fullFiles, ...cutFiles].map((f) => loadStl(`/models/${f}`)));
+    const geometries = await Promise.all([...fullFiles, ...cutFiles].map((f) => loadStl(`${modelBase}/${f}`)));
     const prepared = geometries.map(makePreparedGeometry);
     PARTS.forEach((spec, i) => {
       const mesh = new THREE.Mesh(prepared[i], makeMaterial(spec));
@@ -304,8 +333,8 @@ async function init() {
 
     buildFilamentUI();
     const dl = document.getElementById('stl-downloads');
-    dl.innerHTML = PARTS.map((p) => `<a href="/models/${p.file}" download>下载 ${p.name.split(' · ')[0]} STL</a>`).join('') +
-      `<a href="/models/${MODEL_META.singleFile}" download>下载单色一体 STL</a>`;
+    dl.innerHTML = PARTS.map((p) => `<a href="${modelBase}/${p.file}" download>下载 ${p.name.split(' · ')[0]} STL</a>`).join('') +
+      `<a href="${modelBase}/${MODEL_META.singleFile}" download>下载单色一体 STL</a>`;
     updateMetrics();
     setView(params.get('view') || 'hero');
 

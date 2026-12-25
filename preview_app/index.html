@@ -22,10 +22,12 @@
       <header class="hero-bar">
         <div>
           <div class="eyebrow">DARK LIGHT GIANT · FDM LAYERED RELIEF</div>
-          <h1>黑暗初代光之巨人 · 还原版</h1>
-          <p class="subtitle">Blender 曲面浮雕还原版（非机械风）；含底板共 4 色，保留原白坯与自锁磁铁孔</p>
+          <h1 id="hero-title">黑暗初代光之巨人 · 还原版</h1>
+          <p class="subtitle" id="hero-subtitle">Blender 曲面浮雕还原版（非机械风）：已去除嘴部唇脊与嘴腔凹槽；含底板共 4 色，保留原白坯与自锁磁铁孔</p>
         </div>
         <div class="status-pills">
+          <button type="button" class="pill ver-pill" id="ver-old">机械分层版</button>
+          <button type="button" class="pill ver-pill active" id="ver-new">曲面还原版</button>
           <span class="pill ok">STL 已生成</span>
           <span class="pill ok">3MF 已生成</span>
         </div>
@@ -93,7 +95,7 @@
           </div>
         </div>
         <div class="filament-list" id="filament-list"></div>
-        <p class="note">含底板共 4 色：灰底板（4 号槽）+ 银白中脊下巴（1 号槽）+ 黑色主壳（2 号槽）+ 暖黄双眼（3 号槽）。</p>
+        <p class="note" id="filament-note">含底板共 4 色：灰底板（4 号槽）+ 银白中脊下巴（1 号槽，无唇脊）+ 黑色平滑主壳（2 号槽）+ 暖黄双眼（3 号槽）。</p>
         <div class="stl-downloads" id="stl-downloads"></div>
       </section>
 
@@ -111,8 +113,8 @@
       </section>
 
       <section class="card confirm-card">
-        <h2>黑暗初代光之巨人 · 还原版 3MF</h2><p class="note">Bambu 原生 4 料工程：1 白嵌件、2 黑主壳、3 暖黄眼、4 灰底板；已通过 Bambu 真切片验证，保留你排好的 3 个摆盘位置。</p>
-        <a class="primary-btn" style="display:block;text-decoration:none;text-align:center" href="/models/黑暗初代光之巨人_还原版.3mf" download>下载 还原版 3MF</a>
+        <h2 id="confirm-title">黑暗初代光之巨人 · 还原版 3MF</h2><p class="note" id="confirm-note">Bambu 原生 4 料工程：1 白嵌件、2 黑主壳、3 暖黄眼、4 灰底板；已通过 Bambu 真切片验证，保留你排好的 3 个摆盘位置。</p>
+        <a class="primary-btn" id="download-3mf" style="display:block;text-decoration:none;text-align:center" href="/models/黑暗初代光之巨人_还原版.3mf" download>下载 还原版 3MF</a>
         <button class="primary-btn" id="copy-params" style="background:#344054;box-shadow:none">复制当前预览参数</button>
         <div class="copy-feedback" id="copy-feedback"></div>
       </section>

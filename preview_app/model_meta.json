@@ -19,7 +19,7 @@
       "file": "stl/黑暗初代光之巨人_还原版_2银白嵌件.stl",
       "cutFile": "preview_cuts/c2.stl",
       "name": "中脊与下巴 · 银白",
-      "desc": "直贯银色中脊与下巴亮块（1 号料槽）",
+      "desc": "直贯银色中脊与下巴亮块（唇脊已去除，1 号料槽）",
       "color": "#F4F6FA",
       "metalness": 0.65,
       "roughness": 0.25
@@ -28,8 +28,8 @@
       "id": "c3",
       "file": "stl/黑暗初代光之巨人_还原版_3黑色主壳.stl",
       "cutFile": "preview_cuts/c3.stl",
-      "name": "主壳与嘴窝 · 黑色",
-      "desc": "高光深黑曲面主壳与 V 嘴窝（2 号料槽）",
+      "name": "主壳 · 黑色",
+      "desc": "高光深黑平滑曲面主壳（嘴部已去除填平，2 号料槽）",
       "color": "#171B22",
       "metalness": 0.75,
       "roughness": 0.24

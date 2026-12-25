@@ -1,0 +1,64 @@
+{
+  "title": "黑暗初代光之巨人 · 灰底板",
+  "basePeakRise": 1.48,
+  "singleFile": "_old_preview/single.stl",
+  "singleCutFile": "_old_preview/single_cut.stl",
+  "parts": [
+    {
+      "id": "c1",
+      "file": "_old_preview/part1.stl",
+      "cutFile": "_old_preview/part1_cut.stl",
+      "name": "底板 · 灰色 PLA",
+      "desc": "39.5mm 圆角底板（含自锁磁铁孔）",
+      "color": "#808080",
+      "metalness": 0.15,
+      "roughness": 0.45
+    },
+    {
+      "id": "c2",
+      "file": "_old_preview/part2.stl",
+      "cutFile": "_old_preview/part2_cut.stl",
+      "name": "嵌件 · 银白 PLA",
+      "desc": "中央脊条 / 眼眶框 / 翼耳银线 / 下巴亮块",
+      "color": "#f4f6fa",
+      "metalness": 0.42,
+      "roughness": 0.3
+    },
+    {
+      "id": "c3",
+      "file": "_old_preview/part3.stl",
+      "cutFile": "_old_preview/part3_cut.stl",
+      "name": "主盔 · 黑色 PLA",
+      "desc": "平整主盔层片（无脸颊凸阶、嘴槽已填平）",
+      "color": "#20242b",
+      "metalness": 0.45,
+      "roughness": 0.33
+    },
+    {
+      "id": "c4",
+      "file": "_old_preview/part4.stl",
+      "cutFile": "_old_preview/part4_cut.stl",
+      "name": "双眼 · 暖黄 PLA",
+      "desc": "双眼透镜嵌片",
+      "color": "#FCE300",
+      "metalness": 0.05,
+      "roughness": 0.26,
+      "emissive": "#FCE300"
+    }
+  ],
+  "presets": {
+    "gunmetal": [
+      "#808080",
+      "#f4f6fa",
+      "#20242b",
+      "#FCE300"
+    ],
+    "silver": [
+      "#808080",
+      "#cfd6e0",
+      "#606a78",
+      "#FCE300"
+    ]
+  },
+  "old3mf": "_old_preview/model.3mf"
+}

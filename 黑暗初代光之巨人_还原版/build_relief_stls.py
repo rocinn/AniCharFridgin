@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 黑暗初代光之巨人 · 还原版（非机械风，连续光滑曲面浮雕）
-- 按参考图比例构建光滑有机高度场 H(x,y)：深黑高光主壳 + 直贯银色中脊 + 饱满杏仁眼 + 弧形翼耳 + V 嘴窝 + 下巴亮块
+- 按参考图比例构建光滑有机高度场 H(x,y)：深黑高光主壳 + 直贯银色中脊 + 饱满杏仁眼 + 弧形翼耳 + 下巴亮块（嘴部唇脊/嘴坑/V谷已去除并填平）
 - 4 色（含底板共 4 种）：
   1 灰底板 (#808080, z=0..3.9 原白坯与磁铁孔)
-  2 银白嵌件 (#FFFFFF, z>=3.9: 中脊/眼框/下巴亮块)
-  3 深黑主壳 (#000000, z>=3.9: 其余曲面浮雕与 V 嘴窝)
+  2 银白嵌件 (#FFFFFF, z>=3.9: 中脊/下巴亮块)
+  3 深黑主壳 (#000000, z>=3.9: 其余平滑曲面浮雕，嘴部已填平)
   4 暖黄双眼 (#FCE300, z>=3.9: 透镜)
 - 非底座 3 件由同一张连续 cap 用精确互补矢量掩膜切出，零重叠、顶面共享连续曲面。
 """
@@ -245,27 +245,12 @@ def compute_rise(pts):
     r_lens = 1.06 + 0.30 * sstep(0.0, 1.0, sd_in)
     r = r * (1 - lens_w) + r_lens * lens_w
 
-    # 1) 细月牙银白唇脊：窄而高的圆润金属唇棱
-    sd_lip = poly_sdf(pts, UPPER_LIP)
-    lw = sstep(-0.12, 0.12, sd_lip)
-    r_lip = 1.62 + 0.30 * sstep(0.0, 0.20, sd_lip)
-    r = r * (1 - lw) + r_lip * lw
-
-    # 2) 深黑梯形嘴腔凹槽（唇脊下方的黑开口）
-    sd_p = poly_sdf(pts, DARK_POCKET)
-    pw = sstep(-0.24, 0.22, sd_p)
-    r = r * (1 - pw) + 0.24 * pw
-
+    # 嘴部已整体去除：不塑造银白唇脊凸棱、黑色嘴腔凹槽与下巴下 V 谷，保留下方平滑面颊曲面
     # 3) 下巴银白凸台
     sd_ch = poly_sdf(pts, CHIN_TAB)
     cw = sstep(-0.16, 0.16, sd_ch)
     r_ch = 1.18 + 0.12 * sstep(0.0, 0.35, sd_ch)
     r = r * (1 - cw) + r_ch * cw
-
-    # 4) 下巴下方深 V 谷
-    sd_v = poly_sdf(pts, BOTTOM_VALLEY)
-    vw = sstep(-0.2, 0.2, sd_v)
-    r = r * (1 - vw) + 0.24 * vw
 
     # 直贯中央银白中脊（宽度与顶部细刃一致，无台阶）
     sd_sp = poly_sdf(pts, SPINE_POLY)
@@ -376,7 +361,6 @@ module mask_yellow_2d() {{
 module mask_white_2d() {{
     union() {{
         polygon(points={fmt_pts(SPINE_POLY)});
-        polygon(points={fmt_pts(UPPER_LIP)});
         polygon(points={fmt_pts(CHIN_TAB)});
     }}
 }}

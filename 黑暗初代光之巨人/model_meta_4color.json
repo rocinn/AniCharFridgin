@@ -1,0 +1,63 @@
+{
+  "title": "黑暗初代光之巨人 · 灰底板（平整面颊版）",
+  "basePeakRise": 1.48,
+  "singleFile": "stl/黑暗初代光之巨人_单色一体.stl",
+  "singleCutFile": "preview_cuts/single.stl",
+  "parts": [
+    {
+      "id": "c1",
+      "file": "stl/黑暗初代光之巨人_灰色底板.stl",
+      "cutFile": "preview_cuts/c1.stl",
+      "name": "底板 · 灰色 PLA",
+      "desc": "39.5mm 圆角底板（含自锁磁铁孔）",
+      "color": "#808080",
+      "metalness": 0.15,
+      "roughness": 0.45
+    },
+    {
+      "id": "c2",
+      "file": "stl/黑暗初代光之巨人_白色嵌件.stl",
+      "cutFile": "preview_cuts/c2.stl",
+      "name": "嵌件 · 银白 PLA",
+      "desc": "中央脊条 / 眼眶框 / 翼耳银线 / 下巴亮块",
+      "color": "#f4f6fa",
+      "metalness": 0.42,
+      "roughness": 0.3
+    },
+    {
+      "id": "c3",
+      "file": "stl/黑暗初代光之巨人_2号枪灰.stl",
+      "cutFile": "preview_cuts/c3.stl",
+      "name": "主盔 · 黑色 PLA",
+      "desc": "平整主盔层片（无脸颊凸阶、嘴槽已填平）",
+      "color": "#20242b",
+      "metalness": 0.45,
+      "roughness": 0.33
+    },
+    {
+      "id": "c4",
+      "file": "stl/黑暗初代光之巨人_3号暖黄.stl",
+      "cutFile": "preview_cuts/c4.stl",
+      "name": "双眼 · 暖黄 PLA",
+      "desc": "双眼透镜嵌片",
+      "color": "#FCE300",
+      "metalness": 0.05,
+      "roughness": 0.26,
+      "emissive": "#FCE300"
+    }
+  ],
+  "presets": {
+    "gunmetal": [
+      "#808080",
+      "#f4f6fa",
+      "#20242b",
+      "#FCE300"
+    ],
+    "silver": [
+      "#808080",
+      "#cfd6e0",
+      "#606a78",
+      "#FCE300"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 黑暗初代光之巨人 · 机械风分层叠片版（Blender 5.3）
-- 纯头部，正面对称：直贯中央脊条 + 盾形头冠翼耳 + 大杏仁眼 + V 嘴槽 + 小下巴亮块
+- 纯头部，正面对称：直贯中央脊条 + 盾形头冠翼耳 + 大杏仁眼 + 平整面颊（嘴槽已填平、无脸颊凸阶） + 小下巴亮块
 - 2D 矢量棱柱拉伸 + 小倒角 + 精确布尔嵌套，层阶清楚、线条简单、FDM 无悬垂
 - 保留原白坯与背面自锁磁铁孔；输出 1 份单色一体 STL + 3 份颜色分件 STL（3 个料槽）
 """
@@ -25,7 +25,7 @@ STL_DIR = HERE / "stl"
 CUT_DIR = HERE / "preview_cuts"
 BLEND_DIR = HERE / "blender"
 PREVIEW_DIR = HERE / "previews"
-META_PATH = ROOT / "preview_app" / "model_meta.json"
+META_PATH = HERE / "model_meta_3color.json"
 for d in (STL_DIR, CUT_DIR, BLEND_DIR, PREVIEW_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
@@ -327,15 +327,9 @@ def build_layers():
     bevel(eye_l, 0.19, segments=3, angle=0.4)
     yellow_parts = [eye_r, eye_l]
 
-    # ---- 枪灰主盔：底层大轮廓 + 两片下颌层阶甲片 ----
+    # ---- 枪灰主盔：平整单层高轮廓（去掉脸颊凸阶、嘴槽填平至主盔面 4.75）----
     gun = prism("Gunmetal_Helmet", HELMET_POLY, Z_FRONT, Z_G_BASE)
     bevel(gun, 0.12, segments=2, angle=0.42)
-
-    for idx, poly in enumerate((CHEEK_R, CHEEK_L)):
-        ch = prism(f"Gunmetal_Cheek_{idx}", poly, Z_G_BASE - 0.16, Z_G_CHEEK)
-        bevel(ch, 0.09, segments=2, angle=0.42)
-        bool_op(gun, ch, "UNION")
-        bpy.data.objects.remove(ch, do_unlink=True)
 
     # 枪灰只按独立外轮廓洞一次切穿（洞底伸到 z=3.5 避免共面）：
     # 银框和黄眼一起嵌入眼睛外洞，枪灰不直接碰黄眼，所有切削竖壁互不重合。
@@ -352,11 +346,7 @@ def build_layers():
         bool_op(gun, cutter, "DIFFERENCE")
         bpy.data.objects.remove(cutter, do_unlink=True)
 
-    # V 形嘴槽：只切入枪灰层，不到白坯顶面
-    mouth_cut = prism("Mouth_V_Cutter", MOUTH_CHEVRON, Z_MOUTH_FLOOR, 6.2)
-    bevel(mouth_cut, 0.05, segments=2, angle=0.5)
-    bool_op(gun, mouth_cut, "DIFFERENCE")
-    bpy.data.objects.remove(mouth_cut, do_unlink=True)
+    # V 形嘴槽已填平：不再切入口槽坑，面部保持平整
 
     gunmetal_parts = [gun]  # 已合并为一个连续枪灰对象
 
@@ -411,13 +401,11 @@ def export_formal_and_cuts(silver_base, gun, yellow):
         if bad or nf == 0:
             raise RuntimeError(f"正式 STL 流形检查失败: {fn}, bad={bad}")
 
-    # 单色一体直接由外形包络叠加（实体间有体积重叠）再挖镜片浅台与嘴槽，避免色块共面拼接
+    # 单色一体直接由外形包络叠加（实体间有体积重叠）再挖镜片浅台，避免色块共面拼接
     single = import_blank()
     single.name = "Single_Envelope"
     env_adds = [
         (HELMET_POLY, 3.80, Z_G_BASE, 0.10),
-        (CHEEK_R, Z_G_BASE - 0.18, Z_G_CHEEK, 0.08),
-        (CHEEK_L, Z_G_BASE - 0.18, Z_G_CHEEK, 0.08),
         (SPINE, 3.80, Z_SPINE, 0.07),
         (EYE_R_OUT, 3.80, Z_BEZEL, 0.06),
         (EYE_L_OUT, 3.80, Z_BEZEL, 0.06),
@@ -435,9 +423,7 @@ def export_formal_and_cuts(silver_base, gun, yellow):
         pocket = prism(f"LensPocket_{idx}", poly, Z_EYE, 6.8)
         bool_op(single, pocket, "DIFFERENCE")
         bpy.data.objects.remove(pocket, do_unlink=True)
-    mcut = prism("SingleMouthCut", MOUTH_CHEVRON, Z_MOUTH_FLOOR, 6.8)
-    bool_op(single, mcut, "DIFFERENCE")
-    bpy.data.objects.remove(mcut, do_unlink=True)
+    # 单色一体同样保留平整嘴部，不切嘴槽
     single.name = "dark_giant_single"
     export_stl(single, "黑暗初代光之巨人_单色一体.stl")
     nf, bad, lo, hi = verify_stl_file(STL_DIR / "黑暗初代光之巨人_单色一体.stl")
